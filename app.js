@@ -1,11 +1,13 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
-const Person = require("./PersonModel");
+const personRouter = require("./routers/personRouter");
+const errorHandler = require("./middleware/errorHandler");
 
 dotenv.config();
 
 const app = express();
+const port = 4000;
 
 app.use(express.json());
 
@@ -18,85 +20,10 @@ mongoose
     console.error("MongoDB failed to connect:", error.message);
   });
 
-app.post("/api/v1/people", async (req, res) => {
-  try {
-    const person = await Person.create(req.body);
+app.use("/api/v1/people", personRouter);
 
-    res.status(201).json({
-      status: "success",
-      data: person,
-    });
-  } catch (error) {
-    res.status(400).json({
-      status: "error",
-      message: error.message,
-    });
-  }
-});
-
-const port = 4000;
-
-app.get("/api/v1/people", async (req, res) => {
-  try {
-    const filter = {};
-
-    if (req.query.salary) {
-      filter.salary = Number(req.query.salary);
-    }
-
-    if (req.query.firstName) {
-      filter.firstName = req.query.firstName;
-    }
-
-    console.log("Query recebida:", req.query);
-    console.log("Filtro criado:", filter);
-
-    const people = await Person.find(filter);
-
-    res.status(200).json({
-      status: "success",
-      results: people.length,
-      data: people,
-    });
-  } catch (error) {
-    res.status(500).json({
-      status: "error",
-      message: error.message,
-    });
-  }
-});
-
-app.patch("/api/v1/people/:id", async (req, res) => {
-  try {
-    const person = await Person.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
-
-    if (!person) {
-      return res.status(404).json({
-        status: "error",
-        message: "Person not found",
-      });
-    }
-
-    res.status(200).json({
-      status: "success",
-      data: person,
-    });
-  } catch (error) {
-    res.status(400).json({
-      status: "error",
-      message: error.message,
-    });
-  }
-});
-
-
+// O middleware de erro deve ficar depois das rotas
+app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`Server hosting at http://localhost:${port}`);
