@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const personRouter = require("./routers/personRouter");
+const authRouter = require("./routers/authRouter");
 const errorHandler = require("./middleware/errorHandler");
 
 dotenv.config();
@@ -20,9 +21,10 @@ mongoose
     console.error("MongoDB failed to connect:", error.message);
   });
 
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/people", personRouter);
 
-// O middleware de erro deve ficar depois das rotas
+
 app.use(errorHandler);
 
 app.listen(port, () => {

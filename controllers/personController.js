@@ -1,122 +1,94 @@
 const Person = require("../models/PersonModel");
+const asyncHandler = require("../middleware/asyncHandler");
 
 // CREATE
-exports.createPerson = async (req, res) => {
-  try {
-    const person = await Person.create(req.body);
+exports.createPerson = asyncHandler(async (req, res) => {
+  const person = await Person.create(req.body);
 
-    res.status(201).json({
-      status: "success",
-      data: person,
-    });
-  } catch (error) {
-    res.status(400).json({
-      status: "error",
-      message: error.message,
-    });
-  }
-};
+  res.status(201).json({
+    status: "success",
+    data: person,
+  });
+});
 
 // READ ALL
-exports.getAllPeople = async (req, res) => {
-  try {
-    const filter = {};
+exports.getAllPeople = asyncHandler(async (req, res) => {
+  const filter = {};
 
-    if (req.query.salary) {
-      filter.salary = Number(req.query.salary);
-    }
-
-    if (req.query.firstName) {
-      filter.firstName = req.query.firstName;
-    }
-
-    const people = await Person.find(filter);
-
-    res.status(200).json({
-      status: "success",
-      results: people.length,
-      data: people,
-    });
-  } catch (error) {
-    res.status(500).json({
-      status: "error",
-      message: error.message,
-    });
+  if (req.query.salary) {
+    filter.salary = Number(req.query.salary);
   }
-};
+
+  if (req.query.firstName) {
+    filter.firstName = req.query.firstName;
+  }
+
+  const people = await Person.find(filter);
+
+  res.status(200).json({
+    status: "success",
+    results: people.length,
+    data: people,
+  });
+});
 
 // READ ONE
-exports.getPersonById = async (req, res) => {
-  try {
-    const person = await Person.findById(req.params.id);
+exports.getPersonById = asyncHandler(async (req, res) => {
+  const person = await Person.findById(req.params.id);
 
-    if (!person) {
-      return res.status(404).json({
-        status: "error",
-        message: "Person not found",
-      });
-    }
-
-    res.status(200).json({
-      status: "success",
-      data: person,
-    });
-  } catch (error) {
-    res.status(400).json({
+  if (!person) {
+    return res.status(404).json({
       status: "error",
-      message: error.message,
+      message: "Person not found",
     });
   }
-};
+
+  res.status(200).json({
+    status: "success",
+    data: person,
+  });
+});
 
 // UPDATE
-exports.updatePerson = async (req, res) => {
-  try {
-    const person = await Person.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
-
-    if (!person) {
-      return res.status(404).json({
-        status: "error",
-        message: "Person not found",
-      });
+exports.updatePerson = asyncHandler(async (req, res) => {
+  const person = await Person.findByIdAndUpdate(
+    req.params.id,
+    req.body,
+    {
+      new: true,
+      runValidators: true,
     }
+  );
 
-    res.status(200).json({
-      status: "success",
-      data: person,
-    });
-  } catch (error) {
-    res.status(400).json({
+  if (!person) {
+    return res.status(404).json({
       status: "error",
-      message: error.message,
+      message: "Person not found",
     });
   }
-};
+
+  res.status(200).json({
+    status: "success",
+    data: person,
+  });
+});
 
 // DELETE
-exports.deletePerson = async (req, res) => {
-  try {
-    const person = await Person.findByIdAndDelete(req.params.id);
+exports.deletePerson = asyncHandler(async (req, res) => {
+  const person = await Person.findByIdAndDelete(req.params.id);
 
-    if (!person) {
-      return res.status(404).json({
-        status: "error",
-        message: "Person not found",
-      });
-    }
-
-    res.status(204).send();
-  } catch (error) {
-    res.status(400).json({
+  if (!person) {
+    return res.status(404).json({
       status: "error",
-      message: error.message,
+      message: "Person not found",
     });
   }
-};
+
+  res.status(204).send();
+});
+
+
+
+
+
+
